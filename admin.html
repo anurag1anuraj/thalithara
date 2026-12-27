@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | THALITHARA</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<p class="a-center" id="checking">Checking sign-in…</p>
+
+<div class="a-login" id="login" hidden><form id="loginForm">
+  <h1>THALITHARA</h1><p class="muted">Admin sign in</p>
+  <label>Email<input type="email" id="email" required autocomplete="username"></label>
+  <label>Password<input type="password" id="password" required autocomplete="current-password"></label>
+  <p class="a-err" id="loginNote" role="alert"></p>
+  <button class="a-btn">Sign in</button>
+  <button type="button" class="a-link" id="forgot">Forgot password?</button>
+  <a class="a-link" href="index.html">Back to website</a>
+</form></div>
+
+<div class="a-shell" id="panel" hidden>
+  <aside>
+    <div class="a-brand">THALITHARA<small>Admin</small></div>
+    <button class="a-burger" aria-label="Menu">☰</button>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#products">Products <b id="nProducts">0</b></a>
+      <a href="#categories">Categories <b id="nCategories">0</b></a>
+      <a href="#enquiries">Enquiries <b class="hot" id="nNew" hidden></b></a>
+      <a href="#settings">Settings</a>
+      <a href="index.html" target="_blank">View website</a>
+      <button id="signout">Sign out</button>
+    </nav>
+    <p class="a-user" id="who"></p>
+  </aside>
+  <section class="a-main">
+    <p class="a-banner" id="dbError" role="alert" hidden></p>
+
+    <div data-view="dashboard">
+      <div class="a-head"><h1>Dashboard</h1><button class="a-btn" data-new>Add product</button></div>
+      <p class="a-banner" id="setup" hidden></p>
+      <div class="a-stats" id="stats"></div>
+      <div class="a-box" id="empty" hidden><h2>No products yet</h2><p>Add your own, or load 8 sample products to try the panel. Samples start hidden.</p><button class="a-btn line" data-seed>Load sample products</button></div>
+      <div class="a-cols">
+        <div class="a-box"><h2>Products by category</h2><div id="byCat"></div></div>
+        <div class="a-box"><h2>Needs restocking</h2><div id="lowList"></div></div>
+        <div class="a-box"><h2>Most asked for</h2><div id="topList"></div></div>
+      </div>
+    </div>
+
+    <div data-view="products" hidden>
+      <div class="a-head"><h1>Products <small id="shownCount"></small></h1><div><button class="a-btn line" id="csvProducts">Export CSV</button> <button class="a-btn" data-new>Add product</button></div></div>
+      <div class="a-filters">
+        <input type="search" id="search" placeholder="Search products" aria-label="Search products">
+        <select id="fCat" aria-label="Category"></select>
+        <select id="fStatus" aria-label="Status"><option value="">Any status</option><option value="active">Visible</option><option value="hidden">Hidden</option><option value="out">Out of stock</option><option value="featured">Featured</option></select>
+        <select id="fSort" aria-label="Sort"><option value="newest">Newest first</option><option value="name">Name A to Z</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="stock">Lowest stock</option></select>
+      </div>
+      <div class="a-bulk" id="bulk" hidden><b id="nPicked"></b>
+        <button data-bulk="show">Show</button><button data-bulk="hide">Hide</button><button data-bulk="feature">Feature</button><button data-bulk="unfeature">Unfeature</button><button data-bulk="delete" class="danger">Delete</button></div>
+      <div class="a-table"><table><thead><tr><th><input type="checkbox" id="pickAll" aria-label="Select all"></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th>Featured</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><p class="a-none" id="noRows"></p></div>
+    </div>
+
+    <div data-view="categories" hidden>
+      <div class="a-head"><h1>Categories</h1></div>
+      <form class="a-filters" id="catForm">
+        <input id="catName" required maxlength="60" placeholder="Category name" aria-label="Category name">
+        <input id="catNote" maxlength="120" placeholder="Short note" aria-label="Short note">
+        <button class="a-btn" id="catSave">Add category</button>
+        <button type="button" class="a-link" id="catCancel" hidden>Cancel</button>
+      </form>
+      <div class="a-table"><table><thead><tr><th>Name</th><th>Note</th><th>Products</th><th>Actions</th></tr></thead><tbody id="catRows"></tbody></table></div>
+    </div>
+
+    <div data-view="enquiries" hidden>
+      <div class="a-head"><h1>Enquiries</h1><button class="a-btn line" id="csvEnquiries">Export CSV</button></div>
+      <p class="a-hint">Each row is a Buy Now click. It is not a confirmed order: match it with your WhatsApp chats. Latest 300 shown.</p>
+      <div class="a-filters"><select id="eStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>confirmed</option><option>delivered</option><option>cancelled</option></select></div>
+      <div class="a-table"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="eRows"></tbody></table><p class="a-none" id="noEnq">No enquiries here yet.</p></div>
+    </div>
+
+    <div data-view="settings" hidden>
+      <div class="a-head"><h1>Settings</h1></div>
+      <form class="a-box a-form" id="settingsForm">
+        <label>Cloudinary cloud name<input name="cloudName"><small>Cloudinary dashboard-il kaanam</small></label>
+        <label>WhatsApp number<input name="whatsappNumber"><small>91XXXXXXXXXX</small></label>
+        <label>Phone shown on website<input name="phone"></label>
+        <label>Email<input name="email"></label>
+        <label>Instagram link<input name="instagram" placeholder="https://"></label>
+        <label>Facebook link<input name="facebook" placeholder="https://"></label>
+        <label>YouTube link<input name="youtube" placeholder="https://"></label>
+        <p class="a-hint">Upload preset: <b>thalithara</b> (unsigned)</p>
+        <button class="a-btn">Save settings</button>
+      </form>
+      <div class="a-box"><h2>Sample data</h2><p>Adds 8 sample products as hidden. Existing items are not changed.</p><button class="a-btn line" data-seed>Load sample products</button></div>
+    </div>
+  </section>
+</div>
+
+<dialog class="a-drawer" id="editor" aria-label="Product editor"><form id="pForm" novalidate>
+  <div class="a-head"><h2 id="edTitle"></h2><button type="button" class="a-link" data-close>Close</button></div>
+  <label>Product name<input name="name" maxlength="120"></label>
+  <label>Name in Malayalam<input name="nameMl" lang="ml" maxlength="120"></label>
+  <div class="a-two"><label>Price (₹)<input name="price" type="number" min="1" step="1" inputmode="numeric"></label>
+  <label>Stock<input name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="Empty = not tracked"></label></div>
+  <label>Category<select name="categoryId"></select></label>
+  <label>Short description<input name="short" maxlength="160"></label>
+  <label>Full description<textarea name="desc" rows="5" maxlength="3000"></textarea></label>
+  <fieldset><legend>Images (first one is the cover)</legend>
+    <label class="a-drop" id="drop"><span id="dropText">Drop images here, or click to choose (JPG, PNG, WebP)</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp"></label>
+    <div class="a-images" id="images"></div>
+  </fieldset>
+  <fieldset><legend>Specifications</legend><div id="specs"></div><button type="button" class="a-link" id="addSpec">+ Add row</button></fieldset>
+  <label class="a-check"><input type="checkbox" name="active">Show on website</label>
+  <label class="a-check"><input type="checkbox" name="featured">Featured on home page</label>
+  <p class="a-err" id="edError" role="alert"></p>
+  <div class="a-save"><button class="a-btn" id="edSave">Save product</button><button type="button" class="a-btn line" data-close>Cancel</button></div>
+</form></dialog>
+
+<div class="a-toast" id="toast" role="status" hidden></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

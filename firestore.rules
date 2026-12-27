@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'IZooDV1cs1bOoSEkaT8lfR5fPJb2';
+    }
+
+    match /products/{id} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow create, update: if isAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Visitors may only add a "Buy Now" record that matches a real, visible product.
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+            ['productId', 'productName', 'price', 'quantity', 'total', 'status', 'createdAt'])
+        && request.resource.data.productId is string
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity >= 1 && request.resource.data.quantity <= 99
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && matchesProduct(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    function matchesProduct(e) {
+      let p = get(/databases/$(database)/documents/products/$(e.productId)).data;
+      return p.active == true && e.productName == p.name
+        && e.price == p.price && e.total == p.price * e.quantity;
+    }
+  }
+}
