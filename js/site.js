@@ -7,6 +7,8 @@ isSupported().then((ok) => ok && getAnalytics(app)).catch(() => {});
 
 let products = [], categories = [], settings = { ...DEFAULT_SETTINGS }, state = "loading";
 let shown = "", qty = 1, pic = 0; // product page state
+const PAGE = 20;
+let homeLimit = PAGE; // products shown on the home page
 
 const soldOut = (p) => p.stock === 0;
 
@@ -63,8 +65,10 @@ const grid = (list) => state === "error" ? '<p class="empty">Products could not 
   : list.length ? `<div class="grid">${list.map(card).join("")}</div>` : '<p class="empty">New pieces are coming soon.</p>';
 
 function renderHome() {
-  const featured = products.filter((p) => p.featured).slice(0, 8);
-  $("#featured").innerHTML = grid(featured.length ? featured : products.slice(0, 4));
+  // every visible product: featured ones first, then the rest (newest first)
+  const list = [...products].sort((a, b) => !!b.featured - !!a.featured);
+  $("#featured").innerHTML = grid(list.slice(0, homeLimit));
+  $("#loadMore").hidden = list.length <= homeLimit;
   $("#catSection").hidden = !categories.length;
   $("#cats").innerHTML = categories.map((c) => `<a class="cat" href="#shop-${c.id}"><figure><img src="${esc(img(cover(products.find((p) => p.categoryId === c.id)), 500))}" alt=""></figure><h3>${esc(c.name)}</h3><p class="muted">${esc(c.note)}</p></a>`).join("");
 }
@@ -180,6 +184,7 @@ document.addEventListener("click", (e) => {
   if (thumb) { pic = Number(thumb.dataset.pic); render(); }
 });
 $(".menu").onclick = (e) => e.currentTarget.setAttribute("aria-expanded", $("nav").classList.toggle("open"));
+$("#loadMore").onclick = () => { homeLimit += PAGE; render(); };
 $("#shopSearch").oninput = render;
 $("#searchBtn").onclick = () => {
   if (!location.hash.startsWith("#shop")) location.hash = "shop";
