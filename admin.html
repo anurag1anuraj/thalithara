@@ -31,6 +31,7 @@
       <a href="#products">Products <b id="nProducts">0</b></a>
       <a href="#categories">Categories <b id="nCategories">0</b></a>
       <a href="#enquiries">Enquiries <b class="hot" id="nNew" hidden></b></a>
+      <a href="#reviews">Reviews <b id="nReviews">0</b></a>
       <a href="#settings">Settings</a>
       <a href="index.html" target="_blank">View website</a>
       <button id="signout">Sign out</button>
@@ -81,6 +82,20 @@
       <p class="a-hint">Each row is a Buy Now click. It is not a confirmed order: match it with your WhatsApp chats. Latest 300 shown.</p>
       <div class="a-filters"><select id="eStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>confirmed</option><option>delivered</option><option>cancelled</option></select></div>
       <div class="a-table"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="eRows"></tbody></table><p class="a-none" id="noEnq">No enquiries here yet.</p></div>
+    </div>
+
+    <div data-view="reviews" hidden>
+      <div class="a-head"><h1>Reviews</h1></div>
+      <form class="a-box a-form" id="revForm">
+        <h2 id="revTitle">Add review</h2>
+        <div class="a-photo"><img id="revPreview" alt="Selected photo" hidden><label>Profile photo (optional)<input type="file" id="revFile" accept="image/jpeg,image/png,image/webp"><small id="revUpload"></small></label><button type="button" class="a-link" id="revNoPhoto" hidden>Remove photo</button></div>
+        <label>Customer name<input id="revName" required maxlength="60"></label>
+        <label>Stars<select id="revStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></label>
+        <label>Review<textarea id="revText" rows="4" required maxlength="600"></textarea></label>
+        <button class="a-btn" id="revSave">Add review</button>
+        <button type="button" class="a-link" id="revCancel" hidden>Cancel</button>
+      </form>
+      <div class="a-table"><table><thead><tr><th>Customer</th><th>Stars</th><th>Review</th><th>Actions</th></tr></thead><tbody id="revRows"></tbody></table></div>
     </div>
 
     <div data-view="settings" hidden>

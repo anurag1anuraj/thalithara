@@ -6,7 +6,7 @@ import { uploadImage } from "./cloudinary.js";
 import { seedSamples } from "./seed.js";
 
 const auth = getAuth(app);
-let products = [], categories = [], enquiries = [], settings = { ...DEFAULT_SETTINGS };
+let reviews = [], products = [], categories = [], enquiries = [], settings = { ...DEFAULT_SETTINGS };
 let picked = new Set(), stops = [], filled = false, catEdit = "";
 
 /* ---------- sign in ---------- */
@@ -41,6 +41,7 @@ onAuthStateChanged(auth, (user) => {
     onSnapshot(collection(db, "products"), (s) => { products = list(s); render(); }, error),
     onSnapshot(collection(db, "categories"), (s) => { categories = list(s).sort((a, b) => (a.order || 0) - (b.order || 0)); render(); }, error),
     onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (s) => { enquiries = list(s); render(); }, error),
+    onSnapshot(collection(db, "reviews"), (s) => { reviews = list(s).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); render(); }, error),
     onSnapshot(doc(db, "settings", "store"), (s) => {
       settings = { ...DEFAULT_SETTINGS, ...s.data() };
       if (!filled) { filled = true; for (const k in DEFAULT_SETTINGS) $("#settingsForm").elements[k].value = settings[k]; }
@@ -76,7 +77,7 @@ const options = (el, first) => {
 
 /* ---------- views ---------- */
 function route() {
-  const view = ["dashboard", "products", "categories", "enquiries", "settings"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
+  const view = ["dashboard", "products", "categories", "enquiries", "reviews", "settings"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
   $$("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== view));
   $$("aside nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + view));
   $("aside").classList.remove("open");
@@ -88,7 +89,7 @@ function render() {
   const fresh = enquiries.filter((e) => e.status === "new").length;
   $("#nProducts").textContent = products.length; $("#nCategories").textContent = categories.length;
   $("#nNew").textContent = fresh; $("#nNew").hidden = !fresh;
-  renderDashboard(fresh); renderProducts(); renderCategories(); renderEnquiries();
+  renderDashboard(fresh); renderProducts(); renderCategories(); renderEnquiries(); renderReviews();
 }
 
 function renderDashboard(fresh) {
@@ -297,4 +298,54 @@ $("#settingsForm").onsubmit = (e) => {
   const data = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((k) => [k, e.target.elements[k].value.trim()]));
   data.whatsappNumber = data.whatsappNumber.replace(/\D/g, "");
   run(() => setDoc(doc(db, "settings", "store"), data), "Settings saved");
+};
+
+/* ---------- reviews ---------- */
+let revEdit = "", revPhoto = "";
+function showPhoto(url) {
+  revPhoto = url;
+  $("#revPreview").hidden = $("#revNoPhoto").hidden = !url;
+  if (url) $("#revPreview").src = img(url, 160); else $("#revFile").value = "";
+}
+function resetReview() {
+  revEdit = ""; $("#revForm").reset(); showPhoto(""); $("#revUpload").textContent = "";
+  $("#revTitle").textContent = $("#revSave").textContent = "Add review"; $("#revCancel").hidden = true;
+}
+function renderReviews() {
+  $("#nReviews").textContent = reviews.length;
+  $("#revRows").innerHTML = reviews.map((r) => `<tr data-id="${r.id}"><td><div class="a-prod">${r.photo ? `<img src="${esc(img(r.photo, 100))}" alt="">` : ""}<span>${esc(r.name)}</span></div></td>
+    <td>${"★".repeat(r.stars)}</td><td>${esc(r.text)}</td><td class="a-acts"><button data-act="edit">Edit</button><button class="danger" data-act="delete">Delete</button></td></tr>`).join("") || '<tr><td colspan="4">No reviews yet.</td></tr>';
+}
+$("#revFile").onchange = async (e) => {
+  const file = e.target.files[0], status = $("#revUpload");
+  if (!file) return;
+  if (!settings.cloudName) { e.target.value = ""; return (status.textContent = "Add your Cloudinary cloud name in Settings first."); }
+  $("#revSave").disabled = true;
+  try {
+    const up = await uploadImage(file, settings.cloudName, (pc) => (status.textContent = `Uploading: ${pc}%`));
+    showPhoto(up.url); status.textContent = "Photo uploaded";
+  } catch (err) { status.textContent = err.message; e.target.value = ""; }
+  $("#revSave").disabled = false;
+};
+$("#revNoPhoto").onclick = () => { showPhoto(""); $("#revUpload").textContent = ""; };
+$("#revCancel").onclick = resetReview;
+$("#revRows").onclick = (e) => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const id = e.target.closest("tr").dataset.id, r = reviews.find((x) => x.id === id);
+  if (act === "edit") {
+    resetReview(); revEdit = id; showPhoto(r.photo || "");
+    $("#revName").value = r.name; $("#revStars").value = r.stars; $("#revText").value = r.text;
+    $("#revTitle").textContent = "Edit review"; $("#revSave").textContent = "Save changes"; $("#revCancel").hidden = false;
+    $("#revForm").scrollIntoView();
+  } else if (confirm(`Delete the review by "${r.name}"?`)) run(() => deleteDoc(doc(db, "reviews", id)), "Review deleted");
+};
+$("#revForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const data = { name: $("#revName").value.trim(), text: $("#revText").value.trim(), stars: Number($("#revStars").value), photo: revPhoto };
+  if (!data.name || !data.text) return toast("Enter the name and the review.", true);
+  $("#revSave").disabled = true;
+  const ok = await run(() => revEdit ? updateDoc(doc(db, "reviews", revEdit), data) : addDoc(collection(db, "reviews"), { ...data, createdAt: serverTimestamp() }), "Review saved");
+  $("#revSave").disabled = false;
+  if (ok) resetReview();
 };

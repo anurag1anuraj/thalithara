@@ -1,4 +1,8 @@
 {
   "firestore": { "rules": "firestore.rules" },
-  "hosting": { "public": ".", "ignore": ["firebase.json", "firestore.rules", "README.md", "**/.*"] }
+  "hosting": {
+    "public": ".",
+    "predeploy": ["node scripts/make-sitemap.mjs"],
+    "ignore": ["firebase.json", "firestore.rules", "README.md", "package.json", "scripts/**", "**/.*"]
+  }
 }

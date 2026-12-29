@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thalithara-81f60.web.app/sitemap.xml

@@ -1513,3 +1513,104 @@ button.btn {
         width: 40px
     }
 }
+
+/* width/height attributes reserve space; CSS still controls the size */
+.thumbs img,
+.main,
+.trio img,
+.story img {
+    height: auto
+}
+
+/* customer reviews */
+.stars {
+    display: inline-block;
+    position: relative;
+    letter-spacing: 2px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--line)
+}
+
+.stars::before {
+    content: "★★★★★"
+}
+
+.stars i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    color: #c8922b
+}
+
+.stars i::before {
+    content: "★★★★★";
+    font-style: normal
+}
+
+.score {
+    display: flex;
+    gap: 14px;
+    align-items: center
+}
+
+.score strong {
+    font: 400 3rem/1 var(--serif);
+    color: var(--maroon)
+}
+
+.score .stars {
+    display: block;
+    width: max-content;
+    font-size: 1.2rem
+}
+
+.reviews {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px
+}
+
+.reviews li {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px
+}
+
+.who {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px
+}
+
+.who img,
+.initial {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none
+}
+
+.initial {
+    display: grid;
+    place-items: center;
+    background: var(--maroon);
+    color: var(--gleam);
+    font-weight: 600
+}
+
+.who h3 {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere
+}
+
+.reviews p {
+    font-size: .92rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere
+}

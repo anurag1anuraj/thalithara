@@ -19,6 +19,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /reviews/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.text is string
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5;
+      allow delete: if isAdmin();
+    }
+
     match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
