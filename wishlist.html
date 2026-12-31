@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Your wishlist | THALITHARA</title>
+    <meta name="description" content="Your THALITHARA wishlist.">
+    <meta name="theme-color" content="#5b1119">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&family=Noto+Serif+Malayalam:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header>
+        <div class="wrap bar">
+            <a class="logo" href="index.html" aria-label="THALITHARA home"><svg viewBox="0 0 26 38" aria-hidden="true">
+                    <path d="M5 1h16l4 8-3 9-9 19-9-19-3-9z" fill="#5b1119" stroke="#a98235" stroke-width="1.4" />
+                    <g fill="#dfc178">
+                        <circle cx="13" cy="10" r="4.2" />
+                        <circle cx="13" cy="19" r="2.8" />
+                        <circle cx="13" cy="26" r="1.9" />
+                        <circle cx="6.5" cy="9" r="1.5" />
+                        <circle cx="19.500" cy="9" r="1.5" />
+                        <circle cx="8" cy="15" r="1.5" />
+                        <circle cx="18" cy="15" r="1.5" />
+                    </g>
+                </svg>THALITHARA</a>
+            <nav aria-label="Main"><a href="index.html" data-n="home">Home</a><a href="shop.html" data-n="shop">Shop</a><a
+                    href="about.html" data-n="about">About Us</a><a href="contact.html" data-n="contact">Contact</a><a href="wishlist.html" data-n="wishlist" aria-current="page">Wishlist</a></nav>
+            <div class="tools"><button id="searchBtn" aria-label="Search products"><svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="10.500" cy="10.500" r="7" />
+                        <path d="M16 16l5 5" />
+                    </svg></button><a href="cart.html" id="cartLink" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M2 3h3l2.500 12h11l2.500-8H6" />
+                        <circle cx="9" cy="20" r="1.4" />
+                        <circle cx="17" cy="20" r="1.4" />
+                    </svg><b id="cartCount">0</b></a><button class="menu" aria-label="Menu" aria-expanded="false"><svg
+                        width="20" height="14" viewBox="0 0 20 14" stroke="#5b1119" stroke-width="1.6">
+                        <path d="M0 1h20M0 7h20M0 13h20" />
+                    </svg></button></div>
+        </div>
+    </header>
+
+    <main>
+            <div class="wrap title">
+                <h1>Your wishlist</h1>
+                <p class="muted">The pieces you saved on this device. Tap the ♥ to remove one.</p>
+            </div>
+            <div class="wrap" style="padding-bottom:100px" id="wishlist"><p class="empty">Loading your wishlist…</p></div>
+    </main>
+
+    <div class="kasavu" aria-hidden="true"></div>
+    <footer>
+        <div class="wrap">
+            <div class="foot">
+                <div><span class="logo">THALITHARA</span>
+                    <p style="margin-top:14px;max-width:32ch">Traditional Kerala handicrafts, made by hand.</p>
+                </div>
+                <div class="col">
+                    <h3>Explore</h3><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About Us</a><a
+                        href="contact.html">Contact</a><a href="cart.html">Cart</a>
+                </div>
+                <div class="col">
+                    <h3>Contact</h3>
+                    <div id="footContact"></div>
+                </div>
+                <div class="col" id="followCol" hidden>
+                    <h3>Follow</h3>
+                    <div id="footSocial"></div>
+                </div>
+            </div>
+            <p class="fine">© 2026 THALITHARA, Kerala.</p>
+        </div>
+    </footer>
+
+    <div class="added" id="added" role="status" hidden></div>
+    <script type="module" src="js/site.js"></script>
+</body>
+
+</html>

@@ -775,7 +775,7 @@ dt {
         grid-template-columns: minmax(0, 1fr)
     }
 
-    .gal .main {
+    .gal .media {
         order: -1
     }
 
@@ -1613,4 +1613,55 @@ button.btn {
     font-size: .92rem;
     white-space: pre-line;
     overflow-wrap: anywhere
+}
+
+/* wishlist heart over product photos */
+.media {
+    position: relative;
+    min-width: 0
+}
+
+.wish {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper)
+}
+
+.wish svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--maroon);
+    stroke-width: 1.6
+}
+
+.wish[aria-pressed=true] svg {
+    fill: var(--maroon)
+}
+
+/* five menu links need less space on tablets */
+@media(min-width:761px) and (max-width:980px) {
+    nav {
+        gap: 16px
+    }
+
+    nav a {
+        white-space: nowrap;
+        font-size: .92rem
+    }
+
+    .logo {
+        font-size: 1.1rem
+    }
+
+    .bar {
+        --pad: 20px
+    }
 }

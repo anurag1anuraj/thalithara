@@ -25,8 +25,11 @@ export const featuredList = (products) => {
 export const searchList = (products, cat, q = "") => products.filter((p) =>
   (!cat || p.categoryId === cat) && `${p.name} ${p.nameMl || ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
-export const card = (p, { settings, origin }) => `<article class="card">
-  <a class="pic" href="${productPath(p)}"><img src="${esc(img(cover(p), 600))}" alt="${esc(p.name)}" width="600" height="750" loading="lazy"></a>
+/** Heart button placed over a product photo. */
+export const heart = (p, saved) => `<button class="wish" data-wish="${esc(p.id)}" aria-pressed="${!!saved}" aria-label="${saved ? "Remove from" : "Add to"} wishlist: ${esc(p.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5.4 16.3 2.5 12.8 2.5 8.9 2.5 6 4.7 4 7.4 4c1.9 0 3.6 1 4.6 2.7C13 5 14.7 4 16.6 4c2.7 0 4.9 2 4.9 4.9 0 3.900-2.900 7.400-9.500 12.100z"/></svg></button>`;
+
+export const card = (p, { settings, origin, wished }) => `<article class="card">
+  <div class="media"><a class="pic" href="${productPath(p)}"><img src="${esc(img(cover(p), 600))}" alt="${esc(p.name)}" width="600" height="750" loading="lazy"></a>${heart(p, wished?.has(p.id))}</div>
   <h3><a href="${productPath(p)}">${esc(p.name)}</a></h3><span class="ml" lang="ml">${esc(p.nameMl)}</span>
   <p class="desc muted">${esc(p.short)}</p>
   <div class="price-row"><span class="price">${inr(p.price)}</span>${soldOut(p) ? '<span class="sold">Out of stock</span>' : ""}</div>
@@ -40,7 +43,7 @@ export const catCards = (categories, products) => categories.map((c) => `<a clas
 export const filterLinks = (categories, cat) => [{ id: "", name: "All products" }, ...categories]
   .map((c) => `<a href="${catPath(c.id)}" ${c.id === cat ? 'aria-current="true"' : ""}>${esc(c.name)}</a>`).join("");
 
-export function productView(p, { products, categories, settings, origin, qty = 1, pic = 0 }) {
+export function productView(p, { products, categories, settings, origin, wished, qty = 1, pic = 0 }) {
   const images = p.images?.length ? p.images : [{ url: cover(p) }];
   const cat = categories.find((c) => c.id === p.categoryId);
   const max = maxQty(p);
@@ -51,7 +54,7 @@ export function productView(p, { products, categories, settings, origin, qty = 1
   return `<div class="wrap crumb muted"><a href="shop.html">Shop</a>${cat ? ` / <a href="${catPath(cat.id)}">${esc(cat.name)}</a>` : ""}</div>
   <div class="wrap pd"><div class="gal">
     <div class="thumbs">${images.map((m, i) => `<button data-pic="${i}" aria-pressed="${i === pic}" aria-label="Image ${i + 1}"><img src="${esc(img(m.url, 160))}" alt="" width="160" height="200"></button>`).join("")}</div>
-    <img class="main" src="${esc(img(images[pic].url, 1200))}" alt="${esc(p.name)}" width="900" height="1125" fetchpriority="high"></div>
+    <div class="media"><img class="main" src="${esc(img(images[pic].url, 1200))}" alt="${esc(p.name)}" width="900" height="1125" fetchpriority="high">${heart(p, wished?.has(p.id))}</div></div>
   <div class="info"><h1>${esc(p.name)}</h1><span class="ml" lang="ml">${esc(p.nameMl)}</span><div class="price">${inr(p.price)}</div>
     <p style="white-space:pre-line">${esc(p.desc)}</p>
     ${soldOut(p) ? '<p class="sold">Out of stock</p>' : `<div class="qty"><div><div>Quantity</div><div class="step">
@@ -63,7 +66,7 @@ export function productView(p, { products, categories, settings, origin, qty = 1
     <p class="how muted">WhatsApp opens with your message written out. Check it and press send.</p>
     ${p.specs?.length ? `<h2>Specifications</h2><dl>${p.specs.map((s) => `<dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join("")}</dl>` : ""}
   </div></div>
-  ${more.length ? `<div class="wrap" style="padding-bottom:90px"><div class="head"><h2>You may also like</h2></div>${grid(more, { settings, origin })}</div>` : ""}
+  ${more.length ? `<div class="wrap" style="padding-bottom:90px"><div class="head"><h2>You may also like</h2></div>${grid(more, { settings, origin, wished })}</div>` : ""}
   <div class="dock"><div>${esc(p.name)}<br><strong>${inr(p.price * (soldOut(p) ? 1 : qty))}</strong></div>
     <span>${soldOut(p) ? "" : `<button class="btn line" data-add="${p.id}">Add to Cart</button>`}<a class="btn" ${ext} href="${href}" ${buy}>${soldOut(p) ? "Ask us" : "Buy Now"}</a></span></div>`;
 }

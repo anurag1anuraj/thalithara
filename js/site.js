@@ -1,7 +1,7 @@
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
 import { addDoc, collection, doc, onSnapshot, query, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { DEFAULT_SETTINGS } from "./config.js";
-import { app, db, $ } from "./util.js";
+import { app, db, $, $$ } from "./util.js";
 import { esc, inr, cover, img, waUrl, ext, productPath, soldOut, maxQty, featuredList, searchList, grid, catCards, filterLinks, productView, contactParts, reviewsBlock } from "./views.js";
 
 isSupported().then((ok) => ok && getAnalytics(app)).catch(() => {});
@@ -26,6 +26,35 @@ const cartLines = () => Object.entries(cart).map(([id, q]) => {
   const p = products.find((x) => x.id === id);
   return { id, p, q: p && !soldOut(p) ? Math.max(1, Math.min(q, maxQty(p))) : q, ok: !!p && !soldOut(p) };
 });
+/* ---------- wishlist: [productId], kept in this browser ---------- */
+const WISH_KEY = "thalithara_wishlist";
+const readWish = () => { try { const v = JSON.parse(localStorage.getItem(WISH_KEY)); return new Set(Array.isArray(v) ? v : []); } catch { return new Set(); } };
+let wished = readWish();
+const saveWish = () => { try { localStorage.setItem(WISH_KEY, JSON.stringify([...wished])); } catch { /* storage blocked: list lasts until the page closes */ } };
+function toggleWish(id) {
+  if (!wished.delete(id)) wished.add(id);
+  saveWish();
+  if ($("#wishlist")) return renderWishlist();
+  paintHearts(); // only the hearts change, so the page does not reload its photos
+}
+function paintHearts() {
+  $$("[data-wish]").forEach((b) => {
+    const on = wished.has(b.dataset.wish);
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^(Add to|Remove from)/, on ? "Remove from" : "Add to"));
+  });
+}
+function renderWishlist() {
+  const box = $("#wishlist");
+  if (state === "loading") return (box.innerHTML = '<p class="empty">Loading your wishlist…</p>');
+  if (state === "error") return (box.innerHTML = '<p class="empty">The wishlist could not be loaded. Please try again shortly.</p>');
+  if (!wished.size) return (box.innerHTML = '<p class="empty">Your wishlist is empty. Tap the ♡ on a product to save it. <a class="under" href="shop.html">Browse the shop</a></p>');
+  const found = [...wished].reverse().map((id) => products.find((p) => p.id === id)).filter(Boolean); // newest first
+  const gone = [...wished].filter((id) => !products.some((p) => p.id === id));
+  box.innerHTML = (found.length ? grid(found, { settings, origin, wished }) : "")
+    + (gone.length ? `<p class="empty">${gone.length} saved item${gone.length === 1 ? " is" : "s are"} no longer available. ${gone.map((id) => `<button class="remove" data-wish="${esc(id)}" aria-pressed="true" aria-label="Remove from wishlist: unavailable item">Remove</button>`).join(" ")}</p>` : "");
+}
+
 let toastTimer;
 function addToCart(id, n) {
   const p = products.find((x) => x.id === id);
@@ -94,7 +123,7 @@ function productSeo(p) {
 
 // Each page has only its own elements; fill in whichever are present.
 function render() {
-  const ctx = { settings, origin };
+  const ctx = { settings, origin, wished };
   const message = (t) => `<p class="empty">${t}</p>`;
   const waiting = state === "loading" ? message("Loading products…") : state === "error" ? message("Products could not be loaded. Please try again shortly.") : "";
   if ($("#featured")) {
@@ -122,6 +151,7 @@ function render() {
     $("#reviewSection").hidden = !reviews.length;
   }
   if ($("#cart")) renderCart();
+  if ($("#wishlist")) renderWishlist();
   renderContacts();
   const count = cartLines().filter((l) => state !== "ready" || l.ok).reduce((n, l) => n + l.q, 0);
   $("#cartCount").textContent = count;
@@ -131,6 +161,8 @@ function render() {
 document.addEventListener("click", (e) => {
   const buy = e.target.closest("[data-buy]");
   if (buy) logEnquiry(buy.dataset.buy, buy.closest("#pd .info, #pd .dock") ? qty : 1);
+  const wish = e.target.closest("[data-wish]");
+  if (wish) toggleWish(wish.dataset.wish);
   const add = e.target.closest("[data-add]");
   if (add) addToCart(add.dataset.add, add.closest("#pd .info, #pd .dock") ? qty : 1);
   if (e.target.closest("[data-order]")) cartLines().filter((l) => l.ok).forEach((l) => logEnquiry(l.id, l.q));
@@ -150,7 +182,8 @@ if ($("#shopSearch")) {
   if (params.has("search")) $("#shopSearch").focus();
 }
 $("#searchBtn").onclick = () => { const box = $("#shopSearch"); if (box) box.focus(); else location.href = "shop.html?search=1"; };
-addEventListener("storage", (e) => { if (e.key === CART_KEY) { cart = readCart(); render(); } });
+addEventListener("storage", (e) => { if (e.key === CART_KEY) { cart = readCart(); render(); }
+  if (e.key === WISH_KEY) { wished = readWish(); render(); } });
 
 onSnapshot(query(collection(db, "products"), where("active", "==", true)), (s) => {
   if (s.metadata.fromCache && s.empty) return; // offline: keep what the server sent
